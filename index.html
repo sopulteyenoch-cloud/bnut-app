@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#091124" />
+  <title>BNUT — Union Portal</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231877f2'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='38' font-weight='800'%3EB%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #070d1c;
+      --panel: #0f1a33;
+      --panel-2: #152344;
+      --ink: #eef4ff;
+      --muted: #9fb0d3;
+      --accent: #38bdf8;
+      --emerald: #10b981;
+      --fb: #1877f2;
+      --tt: #fe2c55;
+      --warn: #f59e0b;
+      --line: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 32px;
+      font-size: 16px;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px;
+      background: rgba(9, 17, 36, 0.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.2rem; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center; flex: 0 0 auto;
+      background: linear-gradient(135deg, var(--fb), var(--accent));
+      box-shadow: 0 4px 14px rgba(24, 119, 242, 0.35);
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .top-icon-btn {
+      min-height: 40px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--panel-2);
+      color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .top-icon-btn.warn { background: var(--warn); color: #091124; border-color: transparent; }
+    .top-plus {
+      width: 40px; height: 40px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--panel-2);
+      color: #fff; font-size: 1.35rem; font-weight: 800; cursor: pointer;
+    }
+
+    .tabbar {
+      position: sticky; top: 60px; z-index: 19;
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+      overflow-x: auto;
+      background: #0b142a; border-bottom: 1px solid var(--line);
+    }
+    .tabbar button {
+      min-height: 54px; min-width: 72px;
+      background: none; border: none; border-bottom: 3px solid transparent;
+      color: var(--muted); padding: 6px 4px;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .tabbar button span.ico { font-size: 1.1rem; line-height: 1; }
+    .tabbar button.active { color: #fff; border-bottom-color: var(--accent); }
+
+    .wrap { max-width: 820px; margin: 0 auto; padding: 12px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    select.campus-select {
+      min-height: 48px;
+      background: var(--panel); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 14px;
+      padding: 10px 14px; width: 100%; margin-bottom: 12px; font-size: 0.96rem;
+    }
+
+    .hero-slider {
+      position: relative; border-radius: 20px; overflow: hidden;
+      border: 1px solid var(--line); background: var(--panel); margin-bottom: 14px;
+    }
+    .hero-track { display: flex; transition: transform 0.35s ease; }
+    .hero-slide {
+      min-width: 100%; position: relative; min-height: 290px;
+      display: flex; align-items: flex-end; background: #091329;
+    }
+    .hero-slide img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0.55;
+    }
+    .hero-slide::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(7,13,28,0.12) 0%, rgba(7,13,28,0.92) 100%);
+    }
+    .hero-caption { position: relative; z-index: 2; padding: 20px; width: 100%; }
+    .hero-tag {
+      display: inline-block; background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.5); color: #bae6fd;
+      font-size: 0.78rem; font-weight: 800; padding: 4px 10px;
+      border-radius: 999px; margin-bottom: 8px;
+    }
+    .hero-caption h2 { margin: 0 0 6px; font-size: 1.35rem; line-height: 1.25; }
+    .hero-caption p { margin: 0; color: #dbeafe; font-size: 0.96rem; line-height: 1.4; }
+    .slider-controls {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: var(--panel-2); border-top: 1px solid var(--line);
+    }
+    .slider-dots { display: flex; gap: 6px; align-items: center; }
+    .slider-dot {
+      width: 9px; height: 9px; border-radius: 999px;
+      border: none; background: rgba(255,255,255,0.3); cursor: pointer; padding: 0;
+    }
+    .slider-dot.active { width: 22px; background: var(--accent); }
+    .slider-arrow {
+      min-height: 36px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--panel); color: #fff;
+      font-weight: 700; cursor: pointer;
+    }
+
+    .post-card, .exec-card, .job-card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .exec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .exec-card { margin-bottom: 0; display: flex; flex-direction: column; gap: 6px; }
+    .exec-role { color: var(--accent); font-size: 0.85rem; font-weight: 700; }
+
+    .market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    .market-item-card {
+      background: var(--panel-2); border: 1px solid var(--line);
+      border-radius: 16px; overflow: hidden; cursor: pointer;
+      display: flex; flex-direction: column;
+    }
+    .market-thumb {
+      position: relative; height: 170px; background: #081022;
+      overflow: hidden; display: grid; place-items: center; font-size: 2.2rem;
+    }
+    .market-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .market-price-badge {
+      position: absolute; left: 8px; bottom: 8px;
+      background: rgba(6, 11, 22, 0.88); color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.45); border-radius: 999px;
+      padding: 4px 10px; font-size: 0.88rem; font-weight: 800;
+    }
+    .market-chapter-badge {
+      position: absolute; right: 8px; top: 8px;
+      background: rgba(24, 119, 242, 0.9); color: #fff;
+      border-radius: 999px; padding: 3px 8px; font-size: 0.72rem; font-weight: 700;
+    }
+    .market-info { padding: 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .market-title { font-weight: 700; font-size: 0.98rem; line-height: 1.25; }
+
+    .job-card { cursor: pointer; }
+    .job-badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+    .job-badge {
+      background: var(--panel-2); border: 1px solid var(--line);
+      color: var(--accent); border-radius: 999px;
+      padding: 3px 10px; font-size: 0.78rem; font-weight: 700;
+    }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    .wa-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 42px; padding: 8px 12px; border-radius: 10px;
+      background: #25d366; color: #062111; font-weight: 800; font-size: 0.88rem;
+      text-decoration: none; border: none; cursor: pointer;
+    }
+    .link-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 42px; padding: 8px 12px; border-radius: 10px;
+      background: var(--panel-2); color: #fff; border: 1px solid var(--line);
+      font-weight: 700; font-size: 0.88rem; text-decoration: none; cursor: pointer;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 48px; padding: 10px 16px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--panel-2);
+      color: #fff; font-size: 0.96rem; font-weight: 700; cursor: pointer; width: 100%;
+    }
+    .btn-fb { background: var(--fb); border-color: transparent; }
+    .btn-emerald { background: var(--emerald); border-color: transparent; }
+    .btn-tt { background: var(--tt); border-color: transparent; }
+    .circle-btn {
+      width: 42px; height: 42px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--panel-2);
+      color: #fff; font-size: 1.2rem; font-weight: 800; cursor: pointer;
+    }
+
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(3, 7, 18, 0.8);
+      display: none; align-items: flex-end; justify-content: center; padding: 10px;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet-box {
+      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 20px; padding: 16px;
+    }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .sheet-box input, .sheet-box textarea, .sheet-box select {
+      width: 100%; min-height: 48px; background: var(--panel-2); color: #fff;
+      border: 1px solid var(--line); border-radius: 12px;
+      padding: 11px 14px; margin-bottom: 10px; font-size: 0.98rem;
+    }
+    .sheet-box textarea { min-height: 96px; resize: vertical; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="18" height="18" rx="5" stroke="#fff" stroke-width="2.2"/>
+          <path d="M9 8h4.5a2.5 2.5 0 0 1 0 5H9V8Zm0 5h5a2.5 2.5 0 0 1 0 5H9v-5Z" fill="#fff"/>
+        </svg>
+      </span>
+      <span>BNUT</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="top-icon-btn warn" data-action="install">⬇ Install</button>
+      <button type="button" class="top-plus" data-action="open-create" aria-label="Create">+</button>
+      <button type="button" class="top-icon-btn" id="topAuthBtn" data-action="open-login">👤 Sign In</button>
+    </div>
+  </header>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button type="button" class="active" data-panel="homePanel"><span class="ico">🏠</span><span>Home</span></button>
+    <button type="button" data-panel="execsPanel"><span class="ico">📇</span><span>Execs</span></button>
+    <button type="button" data-panel="reelsPanel"><span class="ico">🎬</span><span>Reels</span></button>
+    <button type="button" data-panel="livePanel"><span class="ico">🔴</span><span>LIVE</span></button>
+    <button type="button" data-panel="marketPanel"><span class="ico">🏪</span><span>Market</span></button>
+    <button type="button" data-panel="jobsPanel"><span class="ico">💼</span><span>Jobs</span></button>
+    <button type="button" data-panel="chatPanel"><span class="ico">💬</span><span>Chats</span></button>
+  </nav>
+
+  <main class="wrap">
+    <select id="campusFilterSelect" class="campus-select" aria-label="Filter by campus chapter">
+      <option value="ALL">ALL — GH Everyone (All Schools)</option>
+    </select>
+
+    <section class="panel active" id="homePanel">
+      <div class="hero-slider" aria-label="BNUT Latest News and Festive Wishes">
+        <div class="hero-track" id="heroTrack"></div>
+        <div class="slider-controls">
+          <button type="button" class="slider-arrow" id="heroPrev">‹ Prev</button>
+          <div class="slider-dots" id="heroDots"></div>
+          <button type="button" class="slider-arrow" id="heroNext">Next ›</button>
+        </div>
+      </div>
+
+      <div class="post-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <strong id="homeGreeting">Welcome to BNUT</strong>
+          <p class="muted" style="margin:4px 0 0;">Use the top tabs for Executives, Reels, LIVE, Market, Jobs, and Chats.</p>
+        </div>
+        <button type="button" class="btn btn-fb" data-panel="execsPanel" style="width:auto;padding:0 18px;">📇 Executives</button>
+      </div>
+    </section>
+
+    <section class="panel" id="execsPanel">
+      <div class="post-card">
+        <strong>BNUT Executives & Contacts</strong>
+        <p class="muted" style="margin:4px 0 0;">Reach out directly via WhatsApp or phone call.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-fb" data-action="open-exec-apply" style="width:auto;padding:0 16px;">✍️ Apply as Executive</button>
+          <button type="button" class="link-btn" data-action="open-super-admin" style="width:auto;">🛡️ Super Admin</button>
+        </div>
+      </div>
+      <div class="exec-grid" id="execsList"></div>
+    </section>
+
+    <section class="panel" id="reelsPanel">
+      <button type="button" class="btn btn-tt" data-action="open-reel" style="margin-bottom:12px;">🎬 Create Reel</button>
+      <div id="reelsFeedList"></div>
+    </section>
+
+    <section class="panel" id="livePanel">
+      <div class="post-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <strong id="hudModeLabel">LIVE • PERSONAL</strong>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="link-btn" data-action="live-mode-personal">Personal</button>
+            <button type="button" class="link-btn" data-action="live-mode-meeting">Meeting</button>
+          </div>
+        </div>
+        <div id="livePlaceholderBox" class="muted" style="padding:24px;text-align:center;background:#081022;border-radius:14px;margin-bottom:10px;">
+          Camera preview is off. Tap Start Camera to preview.
+        </div>
+        <video id="liveCamEl" autoplay playsinline muted style="width:100%;max-height:300px;border-radius:14px;background:#040711;margin-bottom:10px;"></video>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+          <button type="button" class="btn btn-fb" data-action="live-start">📷 Start Camera</button>
+          <button type="button" class="btn" data-action="live-flip">🔄 Flip</button>
+          <button type="button" class="btn" data-action="live-mute">🎙️ Mute</button>
+          <button type="button" class="btn" data-action="live-stop">⏹ Stop</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <input type="text" id="liveTitleInput" placeholder="Assembly / broadcast title..." style="flex:1;min-width:200px;min-height:48px;background:var(--panel-2);color:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;" />
+          <button type="button" class="btn btn-emerald" data-action="live-announce" style="width:auto;padding:0 20px;">📣 Announce</button>
+        </div>
+      </div>
+
+      <div class="post-card">
+        <strong>👥 Live Room (YouTube Live or TikTok Link)</strong>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <input type="url" id="liveRoomUrlInput" placeholder="https://www.youtube.com/live/... or TikTok Live URL" style="flex:1;min-width:220px;min-height:48px;background:var(--panel-2);color:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;" />
+          <button type="button" class="btn btn-fb" data-action="live-room-join" style="width:auto;padding:0 18px;">▶️ Watch Here</button>
+          <button type="button" class="btn" data-action="live-room-external" style="width:auto;padding:0 18px;">🔗 Open App</button>
+          <button type="button" class="btn" data-action="live-room-leave" style="width:auto;padding:0 16px;">✕ Leave</button>
+        </div>
+        <div id="liveRoomBox" style="width:100%;height:380px;border-radius:14px;overflow:hidden;margin-top:10px;background:#040711;"></div>
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+          <strong>🛡️ Admin Default Live URL</strong>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <input type="password" id="adminKeyInput" placeholder="Admin secret key" style="flex:1;min-width:180px;min-height:48px;background:var(--panel-2);color:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;" />
+            <button type="button" class="btn btn-emerald" data-action="save-live-url" style="width:auto;padding:0 20px;">💾 Save Default</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="marketPanel">
+      <button type="button" class="btn btn-emerald" data-action="open-sell" style="margin-bottom:12px;">🏪 Sell an Item</button>
+      <div class="market-grid" id="marketGridList"></div>
+    </section>
+
+    <section class="panel" id="jobsPanel">
+      <button type="button" class="btn btn-fb" data-action="open-job" style="margin-bottom:12px;">💼 Post Job / NSS</button>
+      <div id="jobsFeedList"></div>
+    </section>
+
+    <section class="panel" id="chatPanel">
+      <div class="post-card">
+        <select id="chatRoomSelect" class="campus-select" aria-label="Chat room">
+          <option value="official_union">🏛️ Official Union Hall</option>
+          <option value="src_leaders">📣 SRC & Chapter Leaders</option>
+          <option value="nss_help">🎓 NSS & Career Desk</option>
+        </select>
+        <div id="chatScrollBox" style="display:grid;gap:8px;max-height:52vh;overflow-y:auto;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="chatInput" placeholder="Write a message..." style="flex:1;min-height:48px;background:var(--panel-2);color:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:1rem;" />
+          <button type="button" class="btn btn-fb" data-action="send-chat" style="width:auto;padding:0 20px;">📨 Send</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="sheet-backdrop" id="createMenuSheet">
+    <div class="sheet-box">
+      <div class="sheet-header">
+        <h3>Create</h3>
+        <button type="button" class="circle-btn" data-close="createMenuSheet">✕</button>
+      </div>
+      <div style="display:grid;gap:10px;">
+        <button type="button" class="btn btn-fb" data-action="menu-post">📝 Create Post</button>
+        <button type="button" class="btn btn-tt" data-action="menu-reel">🎬 Create Reel</button>
+        <button type="button" class="btn btn-emerald" data-action="menu-sell">🏪 Sell an Item</button>
+        <button type="button" class="btn" data-action="menu-job">💼 Post Job / NSS</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="authSheet">
+    <div class="sheet-box">
+      <div class="sheet-header">
+        <h3>Member Sign In / Sign Up</h3>
+        <button type="button" class="circle-btn" data-close="authSheet">✕</button>
+      </div>
+      <form id="authForm">
+        <input type="text" id="authName" placeholder="Full name" required />
+        <input type="tel" id="authPhone" placeholder="Phone / MoMo number" />
+        <select id="authChapter" aria-label="School or Chapter">
+          <option value="ALL" selected>ALL — GH Everyone (All Schools)</option>
+        </select>
+        <button type="submit" class="btn btn-fb">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="execApplySheet" role="dialog" aria-modal="true" aria-labelledby="execApplyTitle">
+    <div class="sheet-box">
+      <div class="sheet-header">
+        <h3 id="execApplyTitle">✍️ Executive Onboarding Application</h3>
+        <button type="button" class="circle-btn" data-close="execApplySheet" aria-label="Close">✕</button>
+      </div>
+      <form id="execApplyForm">
+        <input type="text" id="execNameInput" placeholder="Full name" required />
+        <input type="text" id="execRoleInput" placeholder="Role (e.g. SRC President, NSS Coord.)" required />
+        <select id="execChapterSelect" aria-label="Chapter">
+          <option value="ALL" selected>ALL — National / All Schools</option>
+        </select>
+        <input type="tel" id="execPhoneInput" placeholder="Phone number (e.g. 024...)" required />
+        <input type="tel" id="execWaInput" placeholder="WhatsApp number (optional)" />
+        <input type="email" id="execEmailInput" placeholder="Email (optional)" />
+        <textarea id="execBioInput" placeholder="Short bio, portfolio, or verification note..."></textarea>
+        <button type="submit" class="btn btn-emerald">Submit for Approval</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="superAdminSheet" role="dialog" aria-modal="true" aria-labelledby="superAdminTitle">
+    <div class="sheet-box" style="max-width:680px;">
+      <div class="sheet-header">
+        <h3 id="superAdminTitle">🛡️ BNUT Super Admin Dashboard</h3>
+        <button type="button" class="circle-btn" data-close="superAdminSheet" aria-label="Close">✕</button>
+      </div>
+
+      <form id="superAdminAuthForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:14px;">
+        <input type="text" id="superAdminUserInput" placeholder="Admin username" autocomplete="username" required style="margin-bottom:0;" />
+        <input type="password" id="superAdminPassInput" placeholder="Password" autocomplete="current-password" required style="margin-bottom:0;" />
+        <button type="submit" class="btn btn-fb" style="margin-bottom:0;">Sign In</button>
+      </form>
+
+      <div id="superAdminSessionBar" class="post-card hidden" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin-bottom:12px;">
+        <span id="superAdminSessionLabel" class="muted">Signed in</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="link-btn" id="refreshAdminBtn" style="min-height:36px;padding:0 12px;">↻ Refresh</button>
+          <button type="button" class="link-btn" id="superAdminLogoutBtn" style="min-height:36px;padding:0 12px;">Logout</button>
+        </div>
+      </div>
+
+      <div id="superAdminWorkspace" class="hidden">
+        <div id="adminStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px;"></div>
+
+        <div class="post-card" style="margin-bottom:12px;">
+          <strong style="display:block;margin-bottom:8px;">Pending Executive Applications</strong>
+          <div id="adminPendingExecsList" style="display:grid;gap:8px;">
+            <p class="muted">Sign in to load pending executives.</p>
+          </div>
+            
+            <div class="post-card" style="margin-bottom:12px;">
+          <strong style="display:block;margin-bottom:8px;">Recent Registered Members (Last 50)</strong>
+          <div id="adminRecentMembersList" style="display:grid;gap:8px;max-height:260px;overflow-y:auto;">
+            <p class="muted">Sign in to load members.</p>
+          </div>
+        </div>
+        </div>
+
+        <form id="adminSchoolForm" class="post-card" style="margin-bottom:12px;">
+          <strong>Add or Update Campus School</strong>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px;">
+            <input type="text" id="schoolCodeInput" placeholder="Code (e.g. STU)" required style="margin-bottom:0;" />
+            <input type="text" id="schoolCategoryInput" placeholder="Category (e.g. Technical Univ.)" value="University" style="margin-bottom:0;" />
+            <input type="text" id="schoolRegionInput" placeholder="Region (e.g. Bono)" value="Ghana" style="margin-bottom:0;" />
+          </div>
+          <input type="text" id="schoolNameInput" placeholder="Full school name" required style="margin-top:8px;" />
+          <button type="submit" class="btn btn-emerald">Save School</button>
+        </form>
+
+        <form id="adminSlideForm" class="post-card" style="margin-bottom:0;">
+          <strong>Publish Festive / News Home Slide</strong>
+          <div style="display:grid;grid-template-columns:1fr 110px;gap:8px;margin-top:8px;">
+            <input type="text" id="slideTagInput" placeholder="Tag (e.g. 🎄 Festive Wishes)" value="🎄 Festive Wishes" style="margin-bottom:0;" />
+            <input type="number" id="slideOrderInput" placeholder="Order" value="0" style="margin-bottom:0;" />
+          </div>
+          <input type="text" id="slideTitleInput" placeholder="Slide headline" required style="margin-top:8px;" />
+
+          <label class="muted" style="display:block;margin-bottom:6px;">Slide Image (Upload or URL)</label>
+          <input type="file" id="slideImageFile" accept="image/*" class="hidden" />
+          <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="btnSlideUploadPhoto" style="flex:1;min-width:160px;">📁 Upload Slide Image</button>
+            <button type="button" class="link-btn hidden" id="btnSlideClearPhoto" style="min-height:48px;">✕ Clear</button>
+          </div>
+          <img id="slideImagePreview" alt="Slide preview" class="hidden" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:10px;" />
+
+          <input type="url" id="slideImageInput" placeholder="Or paste image URL (https://... or uploads/...)" />
+          <textarea id="slideBodyInput" placeholder="Announcement or holiday greeting..." required></textarea>
+          <button type="submit" class="btn btn-fb">Publish Slide</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="postSheet">
+    <div class="sheet-box">
+      <div class="sheet-header">
+        <h3 id="postSheetTitle">Create Post</h3>
+        <button type="button" class="circle-btn" data-close="postSheet">✕</button>
+      </div>
+      <form id="postForm">
+        <input type="hidden" id="postKind" value="post" />
+        <textarea id="postText" placeholder="What's on your mind? Share with BNUT..." required></textarea>
+        <label class="muted" for="postMediaFile" style="display:block;margin-bottom:6px;">Upload Photo or Video</label>
+        <input type="file" id="postMediaFile" accept="video/*,image/*" />
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <button type="button" class="btn" id="btnOpenPostCam" style="flex:1;min-width:140px;">📷 Use Camera</button>
+          <button type="button" class="btn btn-tt hidden" id="btnSnapPostCam" style="flex:1;min-width:140px;">📸 Capture</button>
+          <button type="button" class="btn hidden" id="btnClosePostCam" style="flex:1;min-width:120px;">⏹ Stop</button>
+        </div>
+        <video id="postCamVideo" autoplay playsinline muted class="hidden" style="width:100%;max-height:240px;border-radius:14px;margin-bottom:10px;background:#040711;"></video>
+        <img id="postMediaPreview" alt="Preview" class="hidden" style="width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-bottom:10px;" />
+        <input type="url" id="postMediaUrl" class="hidden" placeholder="Or paste media URL (optional)" />
+        <button type="submit" class="btn btn-fb">Publish</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="marketSheet">
+    <div class="sheet-box">
+      <div class="sheet-header">
+        <h3>🏪 Sell an Item</h3>
+        <button type="button" class="circle-btn" data-close="marketSheet">✕</button>
+      </div>
+      <form id="marketForm">
+        <input type="text" id="marketTitle" placeholder="Item title" required />
+        <input type="number" id="marketPrice" step="0.01" min="0.01" placeholder="Price (GH₵)" required />
+        <input type="tel" id="marketPhone" placeholder="Seller WhatsApp / MoMo number" />
+        <input type="url" id="marketLinkUrl" placeholder="Optional product/checkout link (https://...)" />
+        <label class="muted" style="display:block;margin-bottom:6px;">Item Photo (Upload or Camera)</label>
+        <input type="file" id="marketPhotoInput" accept="image/*" class="hidden" />
+        <input type="file" id="marketCameraInput" accept="image/*" capture="environment" class="hidden" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <button type="button" class="btn" id="btnMarketUploadPhoto">📁 Upload Photo</button>
+          <button type="button" class="btn btn-emerald" id="btnMarketCamPhoto">📷 Take Photo</button>
+        </div>
+        <input type="url" id="marketPhotoUrl" placeholder="Or paste image URL (optional)" />
+        <img id="marketPhotoPreview" alt="Preview" style="display:none;width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:10px;" />
+        <textarea id="marketDesc" placeholder="Condition, pickup point, notes..."></textarea>
+        <button type="submit" class="btn btn-emerald">List Item</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="jobSheet">
+    <div class="sheet-box">
+      <div class="sheet-header">
+        <h3>💼 Post Job / NSS</h3>
+        <button type="button" class="circle-btn" data-close="jobSheet">✕</button>
+      </div>
+      <form id="jobForm">
+        <input type="text" id="jobTitle" placeholder="Role title" required />
+        <input type="text" id="jobCategory" placeholder="Category (e.g., NSS / Internship)" />
+        <input type="text" id="jobLocation" placeholder="Location (e.g., Kumasi / Remote)" />
+        <input type="tel" id="jobPhone" placeholder="Contact WhatsApp / phone number" />
+        <input type="url" id="jobApplyUrl" placeholder="Optional application / portal link (https://...)" />
+        <textarea id="jobDetails" placeholder="Requirements, stipend, notes..." required></textarea>
+        <button type="submit" class="btn btn-fb">Publish Listing</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="installSheet">
+    <div class="sheet-box">
+      <div class="sheet-header">
+        <h3>Install BNUT</h3>
+        <button type="button" class="circle-btn" data-close="installSheet">✕</button>
+      </div>
+      <p class="muted">In Chrome or Edge, open the menu (⋮) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="marketViewSheet">
+    <div class="sheet-box">
+      <div class="sheet-header">
+        <h3 id="mvTitle">Item Details</h3>
+        <button type="button" class="circle-btn" data-close="marketViewSheet">✕</button>
+      </div>
+      <img id="mvImg" alt="Product photo" style="width:100%;max-height:55vh;object-fit:contain;border-radius:14px;background:#060b16;margin-bottom:12px;" />
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <span id="mvPrice" style="color:#34d399;font-size:1.3rem;font-weight:800;"></span>
+        <span id="mvChapter" class="muted"></span>
+      </div>
+      <p id="mvSeller" class="muted" style="margin-bottom:6px;"></p>
+      <p id="mvDesc" style="white-space:pre-wrap;margin-bottom:14px;"></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
+        <a id="mvWhatsApp" href="#" target="_blank" rel="noopener" class="wa-btn" style="min-height:50px;">💬 WhatsApp Seller</a>
+        <a id="mvLink" href="#" target="_blank" rel="noopener" class="link-btn" style="min-height:50px;">🔗 Open Link</a>
+        <a id="mvCall" href="#" class="btn" style="min-height:50px;text-decoration:none;">📞 Call Seller</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="jobViewSheet">
+    <div class="sheet-box">
+      <div class="sheet-header">
+        <h3 id="jvTitle">Job / NSS Details</h3>
+        <button type="button" class="circle-btn" data-close="jobViewSheet">✕</button>
+      </div>
+      <div id="jvBadges" class="job-badges"></div>
+      <p id="jvPoster" class="muted" style="margin-bottom:8px;"></p>
+      <p id="jvDetails" style="white-space:pre-wrap;margin-bottom:14px;"></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
+        <a id="jvWhatsApp" href="#" target="_blank" rel="noopener" class="wa-btn" style="min-height:50px;">💬 WhatsApp Recruiter</a>
+        <a id="jvLink" href="#" target="_blank" rel="noopener" class="btn btn-fb" style="min-height:50px;text-decoration:none;">🔗 Apply Link</a>
+        <a id="jvCall" href="#" class="btn" style="min-height:50px;text-decoration:none;">📞 Call</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js?v=24" defer></script>
+</body>
+</html>

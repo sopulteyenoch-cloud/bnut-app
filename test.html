@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNUT Diagnostic</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #070b14; color: #f8fafc; padding: 20px; }
+    button { width: 100%; padding: 14px; font-size: 1rem; font-weight: 800; border-radius: 12px; border: 0; background: #10b981; color: #04130d; margin-bottom: 12px; cursor: pointer; }
+    pre { background: #0f172a; padding: 12px; border-radius: 12px; overflow-x: auto; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h2>BNUT Diagnostic</h2>
+  <button type="button" id="testTapBtn">1. Test Tap &amp; Counter (<span id="tapCount">0</span>)</button>
+  <button type="button" id="testApiBtn">2. Test API (posts.php)</button>
+  <pre id="outBox">Tap a button above...</pre>
+
+  <script>
+    let count = 0;
+    document.getElementById("testTapBtn").addEventListener("click", function () {
+      count += 1;
+      document.getElementById("tapCount").textContent = count;
+      document.getElementById("outBox").textContent = "Tap works! Count = " + count;
+    });
+
+    document.getElementById("testApiBtn").addEventListener("click", async function () {
+      const out = document.getElementById("outBox");
+      out.textContent = "Testing API...";
+      try {
+        const res = await fetch("./posts.php?chapter=ALL");
+        const text = await res.text();
+        out.textContent = "HTTP " + res.status + "\n\n" + text.slice(0, 800);
+      } catch (err) {
+        out.textContent = "Fetch Error: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
